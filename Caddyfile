@@ -1,0 +1,10 @@
+# HTTPS automático (Let's Encrypt). O domínio vem de DOMINIO no arquivo .env.
+{$DOMINIO} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
+
+# apague este bloco se não for usar o endereço com www
+www.{$DOMINIO} {
+	redir https://{$DOMINIO}{uri} permanent
+}

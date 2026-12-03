@@ -1,0 +1,22 @@
+# dados, segredos e arquivos locais NUNCA entram na imagem
+data
+data-demo
+data-ref
+.env
+.env.*
+segredos
+credentials.json
+*service-account*.json
+*.db
+*.db-*
+node_modules
+.next
+.claude
+.git
+*.tsbuildinfo
+next-env.d.ts
+referencias
+tests
+entrega
+# fotos usadas só na demonstração local
+public/img/demo

@@ -1,0 +1,6 @@
+# fim de linha do Linux (a VPS), mesmo enviando a partir do Windows
+* text=auto eol=lf
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary

@@ -1,0 +1,54 @@
+# Padrões com "/" no começo valem só para a pasta principal do projeto.
+# (sem a barra, "data" esconderia também a tela src/app/agendar/data)
+
+# ===== dados reais: banco, fotos enviadas, backups =====
+/data/
+/data-demo/
+/data-ref/
+/dados/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backups/
+codigo-instalacao.txt
+acesso-demo.txt
+
+# ===== segredos =====
+.env
+.env.*
+!.env.example
+/segredos/
+credentials.json
+*service-account*.json
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# ===== dependências e compilação =====
+node_modules/
+.next/
+/out/
+/build/
+next-env.d.ts
+*.tsbuildinfo
+/entrega/
+*.tar.gz
+*.zip
+
+# ===== arquivos locais =====
+.claude/
+docker-compose.override.yml
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# imagens de referência (material de trabalho, não usado no site); as anotações em .md vão junto
+/referencias/*
+!/referencias/*.md
+# fotos de pessoas usadas só na demonstração local
+/public/img/demo/

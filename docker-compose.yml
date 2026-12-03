@@ -1,0 +1,65 @@
+# Produção numa VPS: app (Next.js + SQLite) atrás do Caddy (HTTPS automático).
+# Passo a passo em DEPLOY-PABLO.md
+name: molinaris
+
+services:
+  # garante que a pasta de dados do servidor pertence ao usuário sem privilégios do app (uid 1000)
+  preparar-dados:
+    image: busybox:1.37
+    command: ["chown", "-R", "1000:1000", "/data"]
+    volumes:
+      - ${DADOS_DIR:-/var/lib/molinaris}:/data
+
+  app:
+    build: .
+    image: molinaris-barber:atual
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      COOKIE_SECURE: "1"
+      TZ: America/Sao_Paulo
+      BACKUP_HORAS: ${BACKUP_HORAS:-24}
+      BACKUP_MANTER: ${BACKUP_MANTER:-30}
+    volumes:
+      # banco, fotos enviadas e backups: ficam na VPS, fora do container
+      - ${DADOS_DIR:-/var/lib/molinaris}:/data
+      # chaves em arquivo (ex.: Google Sheets), somente leitura
+      - ./segredos:/segredos:ro
+    expose:
+      - "3000"
+    depends_on:
+      preparar-dados:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/saude').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging: &registros
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO:?Defina DOMINIO no arquivo .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_dados:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    logging: *registros
+
+volumes:
+  caddy_dados:
+  caddy_config:
